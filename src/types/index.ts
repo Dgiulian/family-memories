@@ -25,6 +25,7 @@ export interface Photo {
   rotation: number; // degrees, e.g. -8 to 8
   scale: number; // e.g. 0.7 to 1.3
   offsetY: number; // vertical offset in the collage, percentage -30 to 30
+  offsetX: number; // horizontal offset in the collage, percentage -30 to 30
   zIndex: number;
   cropAspectRatio: PhotoAspectRatio;
   /** Display size as percentage of viewport height (25–100). Controls how large the photo appears. */

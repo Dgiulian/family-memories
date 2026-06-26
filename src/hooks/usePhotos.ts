@@ -95,6 +95,26 @@ export function usePhotos() {
     }
   }, [photos]);
 
+  const updatePhotoOffsetY = useCallback(async (id: string, offsetY: number) => {
+    setPhotos((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, offsetY } : p))
+    );
+    const photo = photos.find((p) => p.id === id);
+    if (photo) {
+      await updatePhoto({ ...photo, offsetY });
+    }
+  }, [photos]);
+
+  const updatePhotoOffsetX = useCallback(async (id: string, offsetX: number) => {
+    setPhotos((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, offsetX } : p))
+    );
+    const photo = photos.find((p) => p.id === id);
+    if (photo) {
+      await updatePhoto({ ...photo, offsetX });
+    }
+  }, [photos]);
+
   return {
     photos,
     loading,
@@ -104,5 +124,7 @@ export function usePhotos() {
     updateCaption,
     updatePhotoAspectRatio,
     updatePhotoSize,
+    updatePhotoOffsetY,
+    updatePhotoOffsetX,
   };
 }

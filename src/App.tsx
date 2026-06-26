@@ -10,7 +10,7 @@ import type { AspectRatio } from './types';
 import './App.css';
 
 function App() {
-  const { photos, loading, addPhotos, removePhoto, reorderPhotos, updateCaption, updatePhotoAspectRatio, updatePhotoSize } = usePhotos();
+  const { photos, loading, addPhotos, removePhoto, reorderPhotos, updateCaption, updatePhotoAspectRatio, updatePhotoSize, updatePhotoOffsetY, updatePhotoOffsetX } = usePhotos();
   const { settings, updateSettings } = useSettings();
   const collageRef = useRef<CollageViewHandle>(null);
 
@@ -18,6 +18,7 @@ function App() {
   const [scrollSpeed, setScrollSpeed] = useState(3);
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [autoScrollOnRecord, setAutoScrollOnRecord] = useState(true);
+  const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
 
   const { isRecording, toggleRecording } = useRecorder({
     collageRef,
@@ -86,6 +87,11 @@ function App() {
               ref={collageRef}
               photos={photos}
               settings={settings}
+              selectedPhotoId={selectedPhotoId}
+              onSelectPhoto={setSelectedPhotoId}
+              onOffsetYChange={updatePhotoOffsetY}
+              onOffsetXChange={updatePhotoOffsetX}
+              onSizeChange={updatePhotoSize}
             />
           )}
         </div>
