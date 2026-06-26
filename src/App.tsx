@@ -5,23 +5,34 @@ import { RecordingControls } from './components/RecordingControls';
 import { usePhotos } from './hooks/usePhotos';
 import { useSettings } from './hooks/useSettings';
 import { useRecorder } from './hooks/useRecorder';
+import { useAutoScroll } from './hooks/useAutoScroll';
 import type { AspectRatio } from './types';
 import './App.css';
 
 function App() {
-  const { photos, loading, addPhotos, removePhoto, reorderPhotos, updateCaption } = usePhotos();
+  const { photos, loading, addPhotos, removePhoto, reorderPhotos, updateCaption, updatePhotoAspectRatio } = usePhotos();
   const { settings, updateSettings } = useSettings();
   const collageRef = useRef<CollageViewHandle>(null);
 
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>('16:9');
   const [scrollSpeed, setScrollSpeed] = useState(3);
   const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [autoScrollOnRecord, setAutoScrollOnRecord] = useState(true);
 
   const { isRecording, toggleRecording } = useRecorder({
     collageRef,
     scrollDurationPerPhoto: scrollSpeed,
-    photoCount: photos.length,
+    photos,
+    settings,
     audioFile,
+    autoScrollOnRecord,
+    aspectRatio,
+  });
+
+  const { isPlaying: isAutoScrolling, toggle: toggleAutoScroll, restart: restartAutoScroll, stop: stopAutoScroll } = useAutoScroll({
+    collageRef,
+    secondsPerPhoto: scrollSpeed,
+    photoCount: photos.length,
   });
 
   if (loading) {
@@ -33,7 +44,7 @@ function App() {
   }
 
   return (
-    <div className="app">
+    <div className={`app ${isRecording ? 'app--recording' : ''}`}>
       <Sidebar
         photos={photos}
         settings={settings}
@@ -41,19 +52,26 @@ function App() {
         onReorder={reorderPhotos}
         onRemove={removePhoto}
         onCaptionChange={updateCaption}
+        onAspectRatioChange={updatePhotoAspectRatio}
         onSettingsChange={updateSettings}
-        onRecord={toggleRecording}
+        onRecord={() => { stopAutoScroll(); toggleRecording(); }}
         isRecording={isRecording}
         audioFile={audioFile}
         onAudioChange={setAudioFile}
       />
       <main className="main">
-        <div className="main__toolbar">
+        <div className={`main__toolbar ${isRecording ? 'main__toolbar--hidden' : ''}`}>
           <RecordingControls
             aspectRatio={aspectRatio}
             onAspectRatioChange={setAspectRatio}
             scrollSpeed={scrollSpeed}
             onScrollSpeedChange={setScrollSpeed}
+            isAutoScrolling={isAutoScrolling}
+            onAutoScrollToggle={toggleAutoScroll}
+            onAutoScrollRestart={restartAutoScroll}
+            hasPhotos={photos.length > 0}
+            autoScrollOnRecord={autoScrollOnRecord}
+            onAutoScrollOnRecordChange={setAutoScrollOnRecord}
           />
         </div>
         <div className="main__canvas">

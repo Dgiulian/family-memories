@@ -24,6 +24,7 @@ export async function savePhoto(photo: Omit<Photo, 'url'>): Promise<void> {
     scale: photo.scale,
     offsetY: photo.offsetY,
     zIndex: photo.zIndex,
+    cropAspectRatio: photo.cropAspectRatio,
   });
 }
 
@@ -33,6 +34,8 @@ export async function loadPhotos(): Promise<Photo[]> {
     const stored = value as Omit<Photo, 'url'>;
     photos.push({
       ...stored,
+      // Backwards compat: older photos may not have cropAspectRatio
+      cropAspectRatio: stored.cropAspectRatio ?? 'original',
       url: URL.createObjectURL(stored.blob),
     });
   });
@@ -54,6 +57,7 @@ export async function updatePhoto(photo: Omit<Photo, 'url'>): Promise<void> {
     scale: photo.scale,
     offsetY: photo.offsetY,
     zIndex: photo.zIndex,
+    cropAspectRatio: photo.cropAspectRatio,
   });
 }
 

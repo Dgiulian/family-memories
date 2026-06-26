@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import type { Photo } from '../types';
+import type { Photo, PhotoAspectRatio } from '../types';
 import { savePhoto, loadPhotos, deletePhoto, updatePhoto } from '../utils/storage';
 import { randomCollageProps } from '../utils/collage';
 
@@ -31,6 +31,7 @@ export function usePhotos() {
         url: URL.createObjectURL(blob),
         caption: '',
         order: startOrder + i,
+        cropAspectRatio: 'original',
         ...collageProps,
       };
       newPhotos.push(photo);
@@ -74,6 +75,16 @@ export function usePhotos() {
     }
   }, [photos]);
 
+  const updatePhotoAspectRatio = useCallback(async (id: string, cropAspectRatio: PhotoAspectRatio) => {
+    setPhotos((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, cropAspectRatio } : p))
+    );
+    const photo = photos.find((p) => p.id === id);
+    if (photo) {
+      await updatePhoto({ ...photo, cropAspectRatio });
+    }
+  }, [photos]);
+
   return {
     photos,
     loading,
@@ -81,5 +92,6 @@ export function usePhotos() {
     removePhoto,
     reorderPhotos,
     updateCaption,
+    updatePhotoAspectRatio,
   };
 }

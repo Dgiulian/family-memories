@@ -15,7 +15,7 @@ import {
 } from '@dnd-kit/sortable';
 import { SortablePhoto } from './SortablePhoto';
 import { PhotoUpload } from './PhotoUpload';
-import type { Photo, ProjectSettings } from '../types';
+import type { Photo, ProjectSettings, PhotoAspectRatio } from '../types';
 
 interface SidebarProps {
   photos: Photo[];
@@ -24,6 +24,7 @@ interface SidebarProps {
   onReorder: (photos: Photo[]) => void;
   onRemove: (id: string) => void;
   onCaptionChange: (id: string, caption: string) => void;
+  onAspectRatioChange: (id: string, ratio: PhotoAspectRatio) => void;
   onSettingsChange: (updates: Partial<ProjectSettings>) => void;
   onRecord: () => void;
   isRecording: boolean;
@@ -38,6 +39,7 @@ export function Sidebar({
   onReorder,
   onRemove,
   onCaptionChange,
+  onAspectRatioChange,
   onSettingsChange,
   onRecord,
   isRecording,
@@ -111,6 +113,7 @@ export function Sidebar({
                   photo={photo}
                   onRemove={onRemove}
                   onCaptionChange={onCaptionChange}
+                  onAspectRatioChange={onAspectRatioChange}
                 />
               ))}
             </SortableContext>

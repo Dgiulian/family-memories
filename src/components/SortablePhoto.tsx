@@ -1,14 +1,16 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import type { Photo } from '../types';
+import type { Photo, PhotoAspectRatio } from '../types';
+import { PHOTO_ASPECT_RATIOS } from '../types';
 
 interface SortablePhotoProps {
   photo: Photo;
   onRemove: (id: string) => void;
   onCaptionChange: (id: string, caption: string) => void;
+  onAspectRatioChange: (id: string, ratio: PhotoAspectRatio) => void;
 }
 
-export function SortablePhoto({ photo, onRemove, onCaptionChange }: SortablePhotoProps) {
+export function SortablePhoto({ photo, onRemove, onCaptionChange, onAspectRatioChange }: SortablePhotoProps) {
   const {
     attributes,
     listeners,
@@ -43,6 +45,19 @@ export function SortablePhoto({ photo, onRemove, onCaptionChange }: SortablePhot
           placeholder="Add caption..."
           onClick={(e) => e.stopPropagation()}
         />
+        <select
+          className="sortable-photo__aspect-select"
+          value={photo.cropAspectRatio}
+          onChange={(e) => onAspectRatioChange(photo.id, e.target.value as PhotoAspectRatio)}
+          onClick={(e) => e.stopPropagation()}
+          title="Crop aspect ratio"
+        >
+          {PHOTO_ASPECT_RATIOS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </div>
       <button
         className="sortable-photo__remove"

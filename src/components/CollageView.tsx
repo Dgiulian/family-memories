@@ -1,6 +1,7 @@
 import { useRef, forwardRef, useImperativeHandle } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import type { Photo, ProjectSettings } from '../types';
+import { getPhotoRatioValue } from '../types';
 
 interface CollageViewProps {
   photos: Photo[];
@@ -24,7 +25,7 @@ export const CollageView = forwardRef<CollageViewHandle, CollageViewProps>(
       getContainer: () => innerRef.current,
       getScrollContainer: () => scrollContainerRef.current,
       scrollTo: (position: number) => {
-        scrollContainerRef.current?.scrollTo({ left: position });
+        scrollContainerRef.current?.scrollTo({ left: position, behavior: 'instant' });
       },
       getScrollWidth: () => scrollContainerRef.current?.scrollWidth ?? 0,
       getClientWidth: () => scrollContainerRef.current?.clientWidth ?? 0,
@@ -132,7 +133,14 @@ function CollagePhoto({
         amount: 0.2,
       }}
     >
-      <div className="collage-photo__frame">
+      <div
+        className="collage-photo__frame"
+        style={
+          getPhotoRatioValue(photo.cropAspectRatio) != null
+            ? { aspectRatio: `${getPhotoRatioValue(photo.cropAspectRatio)}` }
+            : undefined
+        }
+      >
         <img src={photo.url} alt={photo.caption || photo.name} />
       </div>
       {photo.caption && (

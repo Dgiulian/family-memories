@@ -1,3 +1,19 @@
+export type PhotoAspectRatio = 'original' | '16:9' | '9:16' | '1:1' | '4:3' | '3:4';
+
+export const PHOTO_ASPECT_RATIOS: { value: PhotoAspectRatio; label: string; ratio: number | null }[] = [
+  { value: 'original', label: 'Original', ratio: null },
+  { value: '16:9', label: '16:9', ratio: 16 / 9 },
+  { value: '9:16', label: '9:16', ratio: 9 / 16 },
+  { value: '1:1', label: '1:1', ratio: 1 },
+  { value: '4:3', label: '4:3', ratio: 4 / 3 },
+  { value: '3:4', label: '3:4', ratio: 3 / 4 },
+];
+
+/** Get the numeric ratio for a PhotoAspectRatio (null = use image's native ratio) */
+export function getPhotoRatioValue(ar: PhotoAspectRatio): number | null {
+  return PHOTO_ASPECT_RATIOS.find((r) => r.value === ar)?.ratio ?? null;
+}
+
 export interface Photo {
   id: string;
   name: string;
@@ -10,6 +26,7 @@ export interface Photo {
   scale: number; // e.g. 0.7 to 1.3
   offsetY: number; // vertical offset in the collage, percentage -30 to 30
   zIndex: number;
+  cropAspectRatio: PhotoAspectRatio;
 }
 
 export interface ProjectSettings {
