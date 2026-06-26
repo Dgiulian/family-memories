@@ -1,7 +1,7 @@
-import { useState, useRef, useCallback } from 'react';
-import type { CollageViewHandle } from '../components/CollageView';
-import type { Photo, ProjectSettings, AspectRatio } from '../types';
-import { ASPECT_RATIO_DIMENSIONS, getPhotoRatioValue } from '../types';
+import { useState, useRef, useCallback } from "react";
+import type { CollageViewHandle } from "../components/CollageView";
+import type { Photo, ProjectSettings, AspectRatio } from "../types";
+import { ASPECT_RATIO_DIMENSIONS, getPhotoRatioValue } from "../types";
 
 interface UseRecorderOptions {
   collageRef: React.RefObject<CollageViewHandle | null>;
@@ -37,7 +37,7 @@ export function useRecorder({
     }
     if (audioElementRef.current) {
       audioElementRef.current.pause();
-      audioElementRef.current.src = '';
+      audioElementRef.current.src = "";
       audioElementRef.current = null;
     }
     if (audioContextRef.current) {
@@ -63,16 +63,16 @@ export function useRecorder({
             img.onload = () => resolve(img);
             img.onerror = reject;
             img.src = photo.url;
-          })
-      )
+          }),
+      ),
     );
 
     // Step 2: Create offscreen canvas
-    const canvas = document.createElement('canvas');
+    const canvas = document.createElement("canvas");
     canvas.width = dims.width;
     canvas.height = dims.height;
     canvasRef.current = canvas;
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext("2d")!;
 
     // Step 3: Set up streams
     const canvasStream = canvas.captureStream(30);
@@ -87,7 +87,9 @@ export function useRecorder({
       audioElementRef.current = audioElement;
 
       await new Promise<void>((resolve) => {
-        audioElement.addEventListener('canplaythrough', () => resolve(), { once: true });
+        audioElement.addEventListener("canplaythrough", () => resolve(), {
+          once: true,
+        });
         audioElement.load();
       });
 
@@ -107,9 +109,9 @@ export function useRecorder({
     }
 
     // Step 4: Set up MediaRecorder
-    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-      ? 'video/webm;codecs=vp9'
-      : 'video/webm';
+    const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+      ? "video/webm;codecs=vp9"
+      : "video/webm";
 
     const mediaRecorder = new MediaRecorder(combinedStream, {
       mimeType,
@@ -127,9 +129,9 @@ export function useRecorder({
 
       const blob = new Blob(chunks, { type: mimeType });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = 'family-memories.webm';
+      a.download = "family-memories.webm";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -170,13 +172,20 @@ export function useRecorder({
       const progress = Math.min(elapsed / totalDuration, 1);
 
       // Clear canvas with dark background
-      ctx.fillStyle = '#0a0a0a';
+      ctx.fillStyle = "#0a0a0a";
       ctx.fillRect(0, 0, W, H);
 
       // Subtle warm radial gradient
-      const grad = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * 0.5);
-      grad.addColorStop(0, 'rgba(196, 149, 106, 0.04)');
-      grad.addColorStop(1, 'transparent');
+      const grad = ctx.createRadialGradient(
+        W / 2,
+        H / 2,
+        0,
+        W / 2,
+        H / 2,
+        W * 0.5,
+      );
+      grad.addColorStop(0, "rgba(196, 149, 106, 0.04)");
+      grad.addColorStop(1, "transparent");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
@@ -184,20 +193,28 @@ export function useRecorder({
         // --- TITLE SCREEN ---
         const titleProgress = elapsed / titleDuration;
         const titleAlpha = easeOutCubic(Math.min(titleProgress * 2, 1)); // fade in first half
-        const titleScale = 0.8 + 0.2 * easeOutCubic(Math.min(titleProgress * 2, 1));
+        const titleScale =
+          0.8 + 0.2 * easeOutCubic(Math.min(titleProgress * 2, 1));
 
         ctx.save();
         ctx.globalAlpha = titleAlpha;
         ctx.translate(W / 2, H / 2);
         ctx.scale(titleScale, titleScale);
 
-        ctx.fillStyle = '#f0e6d3';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.fillStyle = "#f0e6d3";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
         ctx.font = `700 ${settings.titleFontSize}px "Playfair Display", Georgia, serif`;
 
         // Word wrap title
-        drawWrappedText(ctx, settings.title, 0, 0, W * 0.7, settings.titleFontSize * 1.2);
+        drawWrappedText(
+          ctx,
+          settings.title,
+          0,
+          0,
+          W * 0.7,
+          settings.titleFontSize * 1.2,
+        );
 
         ctx.restore();
       } else if (elapsed < titleDuration + photoDuration) {
@@ -208,7 +225,9 @@ export function useRecorder({
 
         // Also scroll the DOM view for visual feedback
         if (autoScrollOnRecord && collageRef.current) {
-          const domTotalScroll = collageRef.current.getScrollWidth() - collageRef.current.getClientWidth();
+          const domTotalScroll =
+            collageRef.current.getScrollWidth() -
+            collageRef.current.getClientWidth();
           // Map photo progress to DOM scroll (skip title/outro portions)
           collageRef.current.scrollTo(photoProgress * domTotalScroll);
         }
@@ -216,7 +235,6 @@ export function useRecorder({
         for (let i = 0; i < photos.length; i++) {
           const photo = photos[i];
           const img = images[i];
-          const sizeFactor = sizeFactors[i % 3];
 
           // Determine display dimensions based on per-photo size and aspect ratio
           const cropRatio = getPhotoRatioValue(photo.cropAspectRatio);
@@ -228,7 +246,10 @@ export function useRecorder({
           const photoW = displayRatio * photoH;
 
           // Calculate source crop region (center crop to the target aspect ratio)
-          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          let sx = 0,
+            sy = 0,
+            sw = img.width,
+            sh = img.height;
           if (cropRatio != null) {
             if (nativeRatio > cropRatio) {
               // Image is wider than target — crop sides
@@ -247,7 +268,11 @@ export function useRecorder({
           const screenX = slotCenterX - scrollX + W * 0.2;
 
           // Skip if off-screen
-          if (screenX + photoW / 2 < -photoW || screenX - photoW / 2 > W + photoW) continue;
+          if (
+            screenX + photoW / 2 < -photoW ||
+            screenX - photoW / 2 > W + photoW
+          )
+            continue;
 
           // Parallax offset
           const viewportCenter = scrollX + W / 2;
@@ -267,32 +292,42 @@ export function useRecorder({
           ctx.scale(photo.scale, photo.scale);
 
           // Photo frame shadow
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+          ctx.shadowColor = "rgba(0, 0, 0, 0.6)";
           ctx.shadowBlur = 20;
           ctx.shadowOffsetY = 4;
 
           // Photo border (like a print)
           const borderSize = 3;
-          ctx.fillStyle = 'rgba(240, 230, 211, 0.08)';
+          ctx.fillStyle = "rgba(240, 230, 211, 0.08)";
           ctx.fillRect(
             -photoW / 2 - borderSize,
             -photoH / 2 - borderSize,
             photoW + borderSize * 2,
-            photoH + borderSize * 2
+            photoH + borderSize * 2,
           );
 
           // Draw image (with source crop for aspect ratio)
-          ctx.shadowColor = 'transparent';
-          ctx.drawImage(img, sx, sy, sw, sh, -photoW / 2, -photoH / 2, photoW, photoH);
+          ctx.shadowColor = "transparent";
+          ctx.drawImage(
+            img,
+            sx,
+            sy,
+            sw,
+            sh,
+            -photoW / 2,
+            -photoH / 2,
+            photoW,
+            photoH,
+          );
 
           // Caption
           if (photo.caption) {
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+            ctx.shadowColor = "rgba(0, 0, 0, 0.8)";
             ctx.shadowBlur = 8;
-            ctx.fillStyle = '#a89882';
+            ctx.fillStyle = "#a89882";
             ctx.font = `italic ${Math.round(H * 0.02)}px "Playfair Display", Georgia, serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'top';
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
             ctx.fillText(photo.caption, 0, photoH / 2 + 12);
           }
 
@@ -309,11 +344,18 @@ export function useRecorder({
         ctx.globalAlpha = outroAlpha;
         ctx.translate(W / 2, H / 2 + outroY);
 
-        ctx.fillStyle = '#a89882';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.fillStyle = "#a89882";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
         ctx.font = `italic 400 ${settings.outroFontSize}px "Playfair Display", Georgia, serif`;
-        drawWrappedText(ctx, settings.outroText, 0, 0, W * 0.7, settings.outroFontSize * 1.4);
+        drawWrappedText(
+          ctx,
+          settings.outroText,
+          0,
+          0,
+          W * 0.7,
+          settings.outroFontSize * 1.4,
+        );
 
         ctx.restore();
       }
@@ -323,7 +365,10 @@ export function useRecorder({
       } else {
         // Render one final frame, then stop
         setTimeout(() => {
-          if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+          if (
+            mediaRecorderRef.current &&
+            mediaRecorderRef.current.state !== "inactive"
+          ) {
             mediaRecorderRef.current.stop();
           }
         }, 500);
@@ -331,10 +376,22 @@ export function useRecorder({
     };
 
     animationRef.current = requestAnimationFrame(renderFrame);
-  }, [collageRef, scrollDurationPerPhoto, photos, settings, audioFile, autoScrollOnRecord, aspectRatio, cleanup]);
+  }, [
+    collageRef,
+    scrollDurationPerPhoto,
+    photos,
+    settings,
+    audioFile,
+    autoScrollOnRecord,
+    aspectRatio,
+    cleanup,
+  ]);
 
   const stopRecording = useCallback(() => {
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+    if (
+      mediaRecorderRef.current &&
+      mediaRecorderRef.current.state !== "inactive"
+    ) {
       mediaRecorderRef.current.stop();
     } else {
       cleanup();
@@ -372,11 +429,11 @@ function drawWrappedText(
   x: number,
   y: number,
   maxWidth: number,
-  lineHeight: number
+  lineHeight: number,
 ) {
-  const words = text.split(' ');
+  const words = text.split(" ");
   const lines: string[] = [];
-  let currentLine = '';
+  let currentLine = "";
 
   for (const word of words) {
     const testLine = currentLine ? `${currentLine} ${word}` : word;
