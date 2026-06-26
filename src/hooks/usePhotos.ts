@@ -85,6 +85,16 @@ export function usePhotos() {
     }
   }, [photos]);
 
+  const updatePhotoSize = useCallback(async (id: string, size: number) => {
+    setPhotos((prev) =>
+      prev.map((p) => (p.id === id ? { ...p, size } : p))
+    );
+    const photo = photos.find((p) => p.id === id);
+    if (photo) {
+      await updatePhoto({ ...photo, size });
+    }
+  }, [photos]);
+
   return {
     photos,
     loading,
@@ -93,5 +103,6 @@ export function usePhotos() {
     reorderPhotos,
     updateCaption,
     updatePhotoAspectRatio,
+    updatePhotoSize,
   };
 }

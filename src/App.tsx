@@ -10,7 +10,7 @@ import type { AspectRatio } from './types';
 import './App.css';
 
 function App() {
-  const { photos, loading, addPhotos, removePhoto, reorderPhotos, updateCaption, updatePhotoAspectRatio } = usePhotos();
+  const { photos, loading, addPhotos, removePhoto, reorderPhotos, updateCaption, updatePhotoAspectRatio, updatePhotoSize } = usePhotos();
   const { settings, updateSettings } = useSettings();
   const collageRef = useRef<CollageViewHandle>(null);
 
@@ -53,6 +53,7 @@ function App() {
         onRemove={removePhoto}
         onCaptionChange={updateCaption}
         onAspectRatioChange={updatePhotoAspectRatio}
+        onSizeChange={updatePhotoSize}
         onSettingsChange={updateSettings}
         onRecord={() => { stopAutoScroll(); toggleRecording(); }}
         isRecording={isRecording}

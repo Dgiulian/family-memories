@@ -49,7 +49,7 @@ export const CollageView = forwardRef<CollageViewHandle, CollageViewProps>(
           </div>
 
           {/* Photos */}
-          {photos.map((photo, index) => (
+          {[...photos].sort((a, b) => a.order - b.order).map((photo, index) => (
             <CollagePhoto
               key={photo.id}
               photo={photo}
@@ -105,15 +105,12 @@ function CollagePhoto({
     index % 2 === 0 ? [-20, 20] : [20, -20]
   );
 
-  // Determine size class based on pattern
-  const sizeClasses = ['collage-photo--large', 'collage-photo--medium', 'collage-photo--small'];
-  const sizeClass = sizeClasses[index % 3];
-
   return (
     <motion.div
       ref={cardRef}
-      className={`collage-photo ${sizeClass}`}
+      className="collage-photo"
       style={{
+        width: `${photo.size}vh`,
         rotate: photo.rotation,
         scale: photo.scale,
         y: parallaxY,

@@ -27,6 +27,8 @@ export interface Photo {
   offsetY: number; // vertical offset in the collage, percentage -30 to 30
   zIndex: number;
   cropAspectRatio: PhotoAspectRatio;
+  /** Display size as percentage of viewport height (25–100). Controls how large the photo appears. */
+  size: number;
 }
 
 export interface ProjectSettings {

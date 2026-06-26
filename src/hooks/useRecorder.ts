@@ -161,8 +161,7 @@ export function useRecorder({
     const slotWidth = W * 0.6; // each photo gets 60% of viewport width as its slot
     const totalCanvasScroll = photos.length * slotWidth;
 
-    // Size classes for photos (cycle: large, medium, small)
-    const sizeFactors = [0.45, 0.35, 0.25]; // fraction of canvas height
+    // No fixed size classes — each photo uses its own size field
 
     const startTime = performance.now();
 
@@ -219,12 +218,13 @@ export function useRecorder({
           const img = images[i];
           const sizeFactor = sizeFactors[i % 3];
 
-          // Determine display dimensions based on per-photo aspect ratio
+          // Determine display dimensions based on per-photo size and aspect ratio
           const cropRatio = getPhotoRatioValue(photo.cropAspectRatio);
           const nativeRatio = img.width / img.height;
           const displayRatio = cropRatio ?? nativeRatio;
 
-          const photoH = H * sizeFactor;
+          // photo.size is a percentage (25–100) of viewport height
+          const photoH = H * (photo.size / 100);
           const photoW = displayRatio * photoH;
 
           // Calculate source crop region (center crop to the target aspect ratio)

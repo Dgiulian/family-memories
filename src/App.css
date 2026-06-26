@@ -293,6 +293,63 @@
   color: var(--text-primary);
 }
 
+.sortable-photo__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.sortable-photo__size {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.sortable-photo__size-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+
+.sortable-photo__size-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sortable-photo__size-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+.sortable-photo__size-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sortable-photo__size-range::-moz-range-thumb:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
 .sortable-photo__remove {
   flex-shrink: 0;
   width: 22px;
@@ -645,17 +702,7 @@
   cursor: default;
 }
 
-.collage-photo--large {
-  width: clamp(350px, 45vh, 550px);
-}
-
-.collage-photo--medium {
-  width: clamp(250px, 35vh, 420px);
-}
-
-.collage-photo--small {
-  width: clamp(180px, 25vh, 300px);
-}
+/* Photo size is now controlled per-photo via inline style (width: Xvh) */
 
 .collage-photo__frame {
   position: relative;

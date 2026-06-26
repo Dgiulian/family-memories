@@ -25,6 +25,7 @@ interface SidebarProps {
   onRemove: (id: string) => void;
   onCaptionChange: (id: string, caption: string) => void;
   onAspectRatioChange: (id: string, ratio: PhotoAspectRatio) => void;
+  onSizeChange: (id: string, size: number) => void;
   onSettingsChange: (updates: Partial<ProjectSettings>) => void;
   onRecord: () => void;
   isRecording: boolean;
@@ -40,6 +41,7 @@ export function Sidebar({
   onRemove,
   onCaptionChange,
   onAspectRatioChange,
+  onSizeChange,
   onSettingsChange,
   onRecord,
   isRecording,
@@ -51,12 +53,14 @@ export function Sidebar({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
+  const sortedPhotos = [...photos].sort((a, b) => a.order - b.order);
+
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (over && active.id !== over.id) {
-      const oldIndex = photos.findIndex((p) => p.id === active.id);
-      const newIndex = photos.findIndex((p) => p.id === over.id);
-      const reordered = arrayMove(photos, oldIndex, newIndex);
+      const oldIndex = sortedPhotos.findIndex((p) => p.id === active.id);
+      const newIndex = sortedPhotos.findIndex((p) => p.id === over.id);
+      const reordered = arrayMove(sortedPhotos, oldIndex, newIndex);
       onReorder(reordered);
     }
   }
@@ -104,16 +108,17 @@ export function Sidebar({
             onDragEnd={handleDragEnd}
           >
             <SortableContext
-              items={photos.map((p) => p.id)}
+              items={[...photos].sort((a, b) => a.order - b.order).map((p) => p.id)}
               strategy={verticalListSortingStrategy}
             >
-              {photos.map((photo) => (
+              {[...photos].sort((a, b) => a.order - b.order).map((photo) => (
                 <SortablePhoto
                   key={photo.id}
                   photo={photo}
                   onRemove={onRemove}
                   onCaptionChange={onCaptionChange}
                   onAspectRatioChange={onAspectRatioChange}
+                  onSizeChange={onSizeChange}
                 />
               ))}
             </SortableContext>

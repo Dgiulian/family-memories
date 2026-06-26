@@ -8,9 +8,10 @@ interface SortablePhotoProps {
   onRemove: (id: string) => void;
   onCaptionChange: (id: string, caption: string) => void;
   onAspectRatioChange: (id: string, ratio: PhotoAspectRatio) => void;
+  onSizeChange: (id: string, size: number) => void;
 }
 
-export function SortablePhoto({ photo, onRemove, onCaptionChange, onAspectRatioChange }: SortablePhotoProps) {
+export function SortablePhoto({ photo, onRemove, onCaptionChange, onAspectRatioChange, onSizeChange }: SortablePhotoProps) {
   const {
     attributes,
     listeners,
@@ -45,19 +46,32 @@ export function SortablePhoto({ photo, onRemove, onCaptionChange, onAspectRatioC
           placeholder="Add caption..."
           onClick={(e) => e.stopPropagation()}
         />
-        <select
-          className="sortable-photo__aspect-select"
-          value={photo.cropAspectRatio}
-          onChange={(e) => onAspectRatioChange(photo.id, e.target.value as PhotoAspectRatio)}
-          onClick={(e) => e.stopPropagation()}
-          title="Crop aspect ratio"
-        >
-          {PHOTO_ASPECT_RATIOS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        <div className="sortable-photo__controls">
+          <select
+            className="sortable-photo__aspect-select"
+            value={photo.cropAspectRatio}
+            onChange={(e) => onAspectRatioChange(photo.id, e.target.value as PhotoAspectRatio)}
+            onClick={(e) => e.stopPropagation()}
+            title="Crop aspect ratio"
+          >
+            {PHOTO_ASPECT_RATIOS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <label className="sortable-photo__size" title={`Size: ${photo.size}%`}>
+            <input
+              type="range"
+              min={15}
+              max={90}
+              step={5}
+              value={photo.size}
+              onChange={(e) => onSizeChange(photo.id, parseInt(e.target.value, 10))}
+              className="sortable-photo__size-range"
+            />
+          </label>
+        </div>
       </div>
       <button
         className="sortable-photo__remove"
